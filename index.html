@@ -31,11 +31,12 @@
     --marca: calc(var(--alto-pantalla) * .244);
     --rep: max(calc(var(--alto-pantalla) * .1), 2.875rem);
     --g: calc(var(--alto-pantalla) * .016);
-    --libre: calc(var(--alto-pantalla) - var(--arriba) - var(--abajo) - var(--cab) - var(--marca) - var(--rep) - 4 * var(--g));
+    --libre: calc(var(--alto-pantalla) - var(--arriba) - var(--abajo) - var(--cab) - var(--marca) - var(--rep) - 4 * var(--g) - var(--pie));
     --ancho-max: calc(100vw - 2 * var(--lado) - var(--sep) - var(--col));
     --alto: min(var(--libre), calc(var(--ancho-max) * 9 / 16));
     --ancho: min(var(--ancho-max), calc(var(--alto) * 2.35));
     --control: calc(var(--rep) * .68);
+    --pie: clamp(.95rem, calc(var(--alto-pantalla) * .028), 1.6rem);
   }
   @supports (height: 100dvh) { :root { --alto-pantalla: 100dvh; } }
 
@@ -43,7 +44,7 @@
   html { background: var(--noche); -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
   body {
     position: relative; height: var(--alto-pantalla); padding: var(--arriba) 0 var(--abajo);
-    display: grid; grid-template-rows: var(--cab) minmax(0, 1fr);
+    display: grid; grid-template-rows: var(--cab) minmax(0, 1fr) var(--pie);
     font-family: "Segoe UI", "Avenir Next", "Open Sans", Roboto, "Helvetica Neue", system-ui, sans-serif;
     line-height: 1.25; color: var(--blanco);
     background:
@@ -201,10 +202,11 @@
       --tarjeta: clamp(6.25rem, calc(var(--alto-pantalla) * .19), 13rem);
       --pdf: clamp(2rem, calc(var(--alto-pantalla) * .054), 3rem);
       --g: clamp(.3125rem, calc(var(--alto-pantalla) * .0115), 1.125rem);
-      --libre: calc(var(--alto-pantalla) - var(--arriba) - var(--abajo) - var(--cab) - var(--marca) - var(--rep) - var(--tarjeta) - var(--pdf) - 6 * var(--g));
+      --libre: calc(var(--alto-pantalla) - var(--arriba) - var(--abajo) - var(--cab) - var(--marca) - var(--rep) - var(--tarjeta) - var(--pdf) - 6 * var(--g) - var(--pie));
       --ancho: min(calc(100vw - 2 * var(--lado)), calc(var(--libre) * 16 / 9));
       --alto: calc(var(--ancho) * 9 / 16);
       --control: 2.375rem;
+      --pie: 2rem;
       --letra: min(calc(var(--tarjeta) * .125), 3.5vw);
     }
     main {
@@ -262,6 +264,8 @@
     .controles { gap: .5rem; }
     :root { --lado: 1.25rem; }
   }
+
+  .creditos { position: relative; align-self: center; padding: 0 .75rem; text-align: center; font-size: clamp(.625rem, calc(var(--alto-pantalla) * .016), .875rem); line-height: 1.3; color: rgb(253 250 243 / .7); }
 
   [hidden] { display: none !important; }
   @media (prefers-reduced-motion: reduce) {
@@ -353,6 +357,8 @@
     </a>
   </aside>
 </main>
+
+<footer class="creditos">Imágenes creadas con inteligencia artificial (ChatGPT) · Voces: ElevenLabs (IA) · Música: Tobu - Roots (YouTube)</footer>
 
 <audio id="audio" src="Podcast.mp3" preload="metadata"></audio>
 
