@@ -267,6 +267,8 @@
 
   .creditos { position: relative; align-self: center; padding: 0 .75rem; text-align: center; font-size: clamp(.625rem, calc(var(--alto-pantalla) * .016), .875rem); line-height: 1.3; color: rgb(253 250 243 / .7); }
 
+  @media (max-aspect-ratio: 1/1) { .creditos { font-size: min(.75rem, 2.8vw); } }
+
   [hidden] { display: none !important; }
   @media (prefers-reduced-motion: reduce) {
     .foto.ahora, .inicio, .controles { transition-duration: .01s; }
