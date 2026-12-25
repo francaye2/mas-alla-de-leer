@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pódcast Más allá de leer</title>
+<meta name="theme-color" content="#f6f3fc">
+<style>
+  :root {
+    --noche: #060a2e;
+    --marino: #0a1050;
+    --morado: #3a0f86;
+    --violeta: #a24bff;
+    --dorado: #ffc21a;
+    --dorado-oscuro: #e08a00;
+    --blanco: #fdfaf3;
+
+    --alto-pantalla: 100vh;
+    --arriba: env(safe-area-inset-top, 0px);
+    --abajo: env(safe-area-inset-bottom, 0px);
+
+    /* ===== Computador y pantallas horizontales =====
+       Medidas proporcionales a la composición de referencia (1672 x 941).
+       La fotografía ocupa exactamente lo que queda libre: todo cabe sin desplazarse. */
+    --u: min(calc(var(--alto-pantalla) / 941), calc(100vw / 1672));
+    --s: max(min(calc(var(--alto-pantalla) / 855), calc(100vw / 1672)), .46px);
+    --lado: 5vw;
+    --sep: calc(34 * var(--s));
+    --col: calc(487 * var(--s));
+    --cab: max(calc(var(--alto-pantalla) * .122), 2.25rem);
+    --marca: calc(var(--alto-pantalla) * .244);
+    --rep: max(calc(var(--alto-pantalla) * .1), 2.875rem);
+    --g: calc(var(--alto-pantalla) * .016);
+    --libre: calc(var(--alto-pantalla) - var(--arriba) - var(--abajo) - var(--cab) - var(--marca) - var(--rep) - 4 * var(--g));
+    --ancho-max: calc(100vw - 2 * var(--lado) - var(--sep) - var(--col));
+    --alto: min(var(--libre), calc(var(--ancho-max) * 9 / 16));
+    --ancho: min(var(--ancho-max), calc(var(--alto) * 2.35));
+    --control: calc(var(--rep) * .68);
+  }
+  @supports (height: 100dvh) { :root { --alto-pantalla: 100dvh; } }
+
+  * { box-sizing: border-box; margin: 0; }
+  html { background: var(--noche); -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
+  body {
+    position: relative; height: var(--alto-pantalla); padding: var(--arriba) 0 var(--abajo);
+    display: grid; grid-template-rows: var(--cab) minmax(0, 1fr);
+    font-family: "Segoe UI", "Avenir Next", "Open Sans", Roboto, "Helvetica Neue", system-ui, sans-serif;
+    line-height: 1.25; color: var(--blanco);
+    background:
+      radial-gradient(45% 60% at 0% 55%, rgb(74 16 150 / .75), transparent 75%),
+      radial-gradient(40% 45% at 100% 100%, rgb(74 16 150 / .6), transparent 75%),
+      radial-gradient(70% 70% at 55% 35%, var(--marino), transparent 80%),
+      var(--noche);
+  }
+  img, svg { display: block; }
+  button, a { font: inherit; -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+  /* Adornos de las esquinas */
+  .adornos { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .adornos svg { position: absolute; }
+  .a-si { left: 0; top: 0; width: calc(330 * var(--u)); }
+  .a-sd { right: 0; top: var(--arriba); height: var(--cab); }
+  .a-arco { left: 0; top: calc(228 * var(--u)); width: calc(460 * var(--u)); }
+  .a-ii { left: 0; bottom: 0; width: calc(130 * var(--u)); }
+  .a-id { right: 0; bottom: 0; width: calc(392 * var(--u)); }
+  .puntos { position: absolute; width: calc(100 * var(--u)); height: calc(63 * var(--u)); background: radial-gradient(circle, var(--violeta) 0 calc(2.6 * var(--u)), transparent calc(3.2 * var(--u))) 0 0 / calc(25 * var(--u)) calc(21 * var(--u)); opacity: .8; }
+  .puntos.izq { left: calc(60 * var(--u)); top: calc(166 * var(--u)); }
+  .puntos.der { right: calc(8 * var(--u)); top: calc(127 * var(--u)); }
+
+  /* A. Encabezado institucional */
+  .institucion { background: linear-gradient(180deg, #fff 30%, #efeaf9); }
+  .logos { position: relative; height: var(--cab); display: flex; align-items: center; justify-content: center; gap: clamp(.75rem, 3.6vw, 4rem); }
+  .logos img { position: relative; height: 88%; width: auto; object-fit: contain; }
+  .logos img[data-img="escudo"] { height: 95%; order: -1; }
+  .logos::before { content: ""; order: 0; width: max(2px, calc(4 * var(--u))); height: 78%; border-radius: 9px; background: linear-gradient(#ffd65a, #f2a200); }
+  .logos img[data-img="logo-maestria"] { order: 1; }
+
+  /* B. Zona principal */
+  main {
+    position: relative; min-height: 0; display: grid; justify-content: center; align-content: center;
+    grid-template-columns: var(--ancho) var(--col); column-gap: var(--sep); row-gap: var(--g);
+    grid-template-rows: var(--marca) var(--alto) var(--rep);
+    grid-template-areas: "marca lado" "escena lado" "rep lado";
+  }
+  .marca { grid-area: marca; justify-self: center; height: 100%; min-width: 0; }
+  .marca img { height: 100%; width: auto; max-width: 100%; object-fit: contain; }
+
+  /* Fotografía: marco fijo */
+  .escena {
+    grid-area: escena; position: relative; width: var(--ancho); height: 100%;
+    padding: max(2px, calc(4 * var(--u))); border-radius: max(12px, calc(28 * var(--u)));
+    background: linear-gradient(120deg, #ffd65a, #f0a11a 30%, #ffcf4a 55%, #e08a00 80%, #ffd65a);
+    box-shadow: 0 0 calc(26 * var(--u)) rgb(255 176 32 / .3);
+  }
+  .escena::before, .escena::after, .reproductor::after {
+    content: ""; position: absolute; left: 22%; right: 22%; height: max(3px, calc(6 * var(--u))); pointer-events: none;
+    background: radial-gradient(50% 50% at 50% 50%, #fff6cf, rgb(255 205 80 / .7) 45%, transparent);
+  }
+  .escena::before { top: calc(-1 * var(--u)); }
+  .escena::after { bottom: calc(-1 * var(--u)); }
+  .fotos { position: relative; height: 100%; overflow: hidden; border-radius: max(10px, calc(24 * var(--u))); background: #0b0d25; }
+  .foto { position: absolute; inset: 0; opacity: 0; }
+  .foto.antes { opacity: 1; z-index: 1; }
+  .foto.ahora { opacity: 1; z-index: 2; transition: opacity 1.2s ease; }
+  .foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+  /* La portada lleva el título abajo: se muestra entera y su propio fondo se prolonga a los lados */
+  .foto .relleno { filter: blur(calc(22 * var(--u))) brightness(.8); transform: scale(1.12); object-position: 50% 50%; }
+  .foto .entera { left: 50%; right: auto; width: auto; height: 100%; aspect-ratio: 16 / 9; transform: translateX(-50%); -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
+
+  /* Reproductor: los dos estados ocupan el mismo espacio */
+  .reproductor { grid-area: rep; position: relative; width: 100%; height: 100%; }
+  .inicio, .controles { position: absolute; inset: 0; transition: opacity .5s ease, visibility .5s; }
+  .inicio { display: grid; place-items: center; }
+  .controles, .reproductor::after { opacity: 0; visibility: hidden; }
+  .reproductor::after { bottom: 0; transition: opacity .5s ease; }
+  .activo .inicio { opacity: 0; visibility: hidden; }
+  .activo .controles, .activo.reproductor::after { opacity: 1; visibility: visible; }
+
+  .escuchar {
+    display: flex; align-items: center; justify-content: center; gap: .6em; white-space: nowrap;
+    height: min(100%, 4.75rem); padding: 0 1.9em 0 1.6em; border: 1px solid #ffe28a; border-radius: 99px; cursor: pointer;
+    background: linear-gradient(180deg, #ffdf6b, #ffc21a 45%, #f3a200); color: #160b3f;
+    font-weight: 700; font-size: clamp(1.0625rem, calc(var(--rep) * .3), 1.625rem);
+    box-shadow: 0 0 calc(30 * var(--u)) rgb(255 180 30 / .4), inset 0 1px 0 rgb(255 255 255 / .6);
+    transition: filter .2s;
+  }
+  .escuchar:hover { filter: brightness(1.07); }
+  .escuchar svg { width: 1.3em; height: 1.3em; fill: currentColor; }
+
+  .controles {
+    display: flex; align-items: center; gap: calc(var(--rep) * .2); padding: 0 calc(var(--rep) * .3) 0 calc(var(--rep) * .22);
+    border: max(1.5px, calc(3 * var(--u))) solid transparent; border-radius: calc(var(--rep) * .42);
+    background: linear-gradient(90deg, #150c4a, #0a0d3c 50%, #0c0b3a) padding-box, linear-gradient(100deg, #b77a12, #ffd65a 25%, #e79a10 55%, #ffd65a 80%, #c98612) border-box;
+  }
+  .control {
+    flex: none; width: var(--control); height: var(--control); padding: 0; display: grid; place-items: center;
+    border-radius: 50%; border: 1px solid rgb(196 190 255 / .5); background: rgb(255 255 255 / .03); color: #fff; cursor: pointer;
+    transition: background-color .2s, border-color .2s;
+  }
+  .control:hover { border-color: #fff; background: rgb(255 255 255 / .1); }
+  .control svg { width: 50%; height: 50%; fill: currentColor; }
+  #reproducir { width: calc(var(--control) * 1.18); height: calc(var(--control) * 1.18); }
+  .control.marcado { background: linear-gradient(180deg, #ffe07a, #ffc21a 50%, #f0a000); border-color: #ffe28a; color: #160b3f; }
+  .raya { flex: none; width: 1px; height: 62%; background: rgb(196 190 255 / .45); }
+  .tiempo { flex: none; font-weight: 600; font-size: clamp(.8125rem, calc(var(--rep) * .25), 1.625rem); font-variant-numeric: tabular-nums; min-width: 2.2em; text-align: center; }
+  .barra { position: relative; flex: 1; min-width: 0; height: 60%; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; border-radius: 6px; }
+  .barra:has(:focus-visible) { outline: 2px solid #fff; outline-offset: 2px; }
+  .barra input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+  .riel, .recorrido { position: absolute; left: 0; top: 50%; height: max(5px, calc(10 * var(--u))); transform: translateY(-50%); border-radius: 9px; pointer-events: none; }
+  .riel { right: 0; background: #6a6a92; }
+  .recorrido { width: var(--p, 0%); background: linear-gradient(90deg, #f0a000, #ffd23c); }
+  .perilla { position: absolute; top: 50%; left: var(--p, 0%); width: max(14px, calc(25 * var(--u))); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); background: var(--dorado); box-shadow: 0 0 0 1px #ffe28a; pointer-events: none; }
+  .volumen { flex: none; width: calc(var(--control) * .8); height: var(--control); padding: 0; border: 0; border-radius: 8px; background: none; color: #fff; cursor: pointer; display: grid; place-items: center; }
+  .volumen svg { width: 80%; fill: currentColor; }
+  .volumen .no, .volumen[aria-pressed="true"] .si { display: none; }
+  .volumen[aria-pressed="true"] .no { display: block; }
+  .aviso { text-align: center; font-size: .9375rem; }
+
+  /* Columna derecha */
+  .lado { grid-area: lado; align-self: center; display: flex; flex-direction: column; align-items: center; gap: calc(38 * var(--s)); }
+  .equipo {
+    width: 100%; padding: calc(18 * var(--s)) calc(48 * var(--s)) calc(44 * var(--s)); text-align: center;
+    border: max(1.5px, calc(3 * var(--s))) solid transparent; border-radius: calc(40 * var(--s));
+    background:
+      radial-gradient(90% 70% at 0% 0%, rgb(98 28 190 / .75), transparent 75%) padding-box,
+      linear-gradient(160deg, #1b0b57, #0a0b3a 45%, #0d0a40) padding-box,
+      linear-gradient(150deg, #d06bff, #7a2be0 30%, #6322c4 60%, #c65cff 90%) border-box;
+    box-shadow: 0 0 calc(30 * var(--s)) rgb(150 60 255 / .35);
+  }
+  /* Se muestra el símbolo del logo original; el nombre va escrito debajo, como en la referencia */
+  .simbolo { position: relative; overflow: hidden; height: calc(108 * var(--s)); aspect-ratio: 985 / 430; margin: 0 auto; }
+  .simbolo img { position: absolute; width: 127.31%; max-width: none; left: -13.7%; top: -61.8%; filter: invert(1); }
+  .equipo h2 { font-size: calc(50 * var(--s)); line-height: 1.2; font-style: italic; font-weight: 800; letter-spacing: -.02em; margin-top: calc(6 * var(--s)); }
+  .equipo h2 span { color: #ffd21f; }
+  .equipo h2::after { content: ""; display: block; width: calc(136 * var(--s)); height: max(2px, calc(7 * var(--s))); margin: calc(8 * var(--s)) auto calc(10 * var(--s)); border-radius: 9px; background: linear-gradient(90deg, #f0a000, #ffd23c); }
+  .equipo ul { list-style: none; padding: 0; text-align: left; white-space: nowrap; font-weight: 600; font-size: calc(25.5 * var(--s)); }
+  .equipo li { display: flex; align-items: center; gap: .95em; height: calc(52.700 * var(--s)); padding-left: .45em; border-bottom: 1px solid rgb(170 100 255 / .55); }
+  .equipo li svg { flex: none; width: 1.2em; height: 1.2em; fill: var(--dorado); }
+
+  /* Guion */
+  .guion {
+    display: inline-flex; align-items: center; gap: .7em; height: max(calc(62 * var(--s)), 1.875rem); padding: 0 1.1em; white-space: nowrap;
+    border: max(1px, calc(2.500 * var(--s))) solid transparent; border-radius: 99px; color: #ffe07a; text-decoration: none; font-weight: 600; font-size: max(calc(22 * var(--s)), .75rem);
+    background: linear-gradient(90deg, #170c4c, #0a0c38) padding-box, linear-gradient(100deg, #c98612, #ffd65a 30%, #e79a10 65%, #ffd65a) border-box;
+    transition: box-shadow .2s, color .2s;
+  }
+  .guion:hover { box-shadow: 0 0 1rem rgb(255 190 40 / .35); color: #fff0b8; }
+  .guion svg { flex: none; height: 1.800em; }
+  .guion .bajar { height: 1.300em; fill: var(--dorado); }
+  .guion i { width: 1px; height: 55%; background: rgb(255 255 255 / .5); }
+
+  /* ===== Celular y pantallas verticales ===== */
+  @media (max-aspect-ratio: 1/1) {
+    :root {
+      --u: max(calc(100vw / 1672), .25px);
+      --lado: 1rem;
+      --cab: clamp(2.25rem, calc(var(--alto-pantalla) * .07), 5.5rem);
+      --marca: min(clamp(3.5rem, calc(var(--alto-pantalla) * .135), 13rem), 31vw);
+      --rep: clamp(4.375rem, calc(var(--alto-pantalla) * .112), 6rem);
+      --tarjeta: clamp(6.25rem, calc(var(--alto-pantalla) * .19), 13rem);
+      --pdf: clamp(2rem, calc(var(--alto-pantalla) * .054), 3rem);
+      --g: clamp(.3125rem, calc(var(--alto-pantalla) * .0115), 1.125rem);
+      --libre: calc(var(--alto-pantalla) - var(--arriba) - var(--abajo) - var(--cab) - var(--marca) - var(--rep) - var(--tarjeta) - var(--pdf) - 6 * var(--g));
+      --ancho: min(calc(100vw - 2 * var(--lado)), calc(var(--libre) * 16 / 9));
+      --alto: calc(var(--ancho) * 9 / 16);
+      --control: 2.375rem;
+      --letra: min(calc(var(--tarjeta) * .125), 3.5vw);
+    }
+    main {
+      grid-template-columns: calc(100vw - 2 * var(--lado)); justify-items: center; align-content: space-evenly; row-gap: 0;
+      grid-template-rows: var(--marca) var(--alto) var(--rep) var(--tarjeta) var(--pdf);
+      grid-template-areas: "marca" "escena" "rep" "tarjeta" "pdf";
+    }
+    .a-sd { height: auto; width: 15vw; }
+    .a-si { width: 17vw; }
+    .a-arco { top: 22%; width: 38vw; }
+    .a-ii { width: 11vw; }
+    .a-id { width: 34vw; }
+    .puntos { --u: .3px; }
+    .puntos.izq { left: .75rem; top: calc(var(--cab) + 1.25rem); }
+    .puntos.der { right: .5rem; top: calc(var(--cab) + .75rem); }
+    .foto .entera { -webkit-mask-image: none; mask-image: none; width: 100%; }
+    .escuchar { height: min(100%, 3.75rem); font-size: clamp(1.125rem, 5vw, 1.5rem); }
+
+    .lado { display: contents; }
+    .equipo { grid-area: tarjeta; height: 100%; padding: .375rem .5rem; border-radius: 1.125rem; display: flex; align-items: center; justify-content: space-evenly; gap: .25rem; }
+    .simbolo { height: calc(var(--tarjeta) * .38); }
+    .equipo h2 { font-size: calc(var(--letra) * 1.22); margin-top: .15em; }
+    .equipo h2::after { width: 2.5em; height: 2px; margin: .2em auto 0; }
+    .equipo ul { font-size: var(--letra); }
+    .equipo li { height: calc(var(--tarjeta) * .205); gap: .5em; padding: 0 .2em; }
+    .guion { grid-area: pdf; height: 100%; font-size: clamp(.8125rem, calc(var(--pdf) * .38), 1.0625rem); }
+  }
+  /* Celulares: reproductor en dos filas para que la barra sea cómoda */
+  @media (max-aspect-ratio: 1/1) and (max-width: 37.5rem) {
+    .controles { display: grid; grid-template-columns: auto auto auto 1fr auto; grid-template-rows: 1.5rem auto; align-content: center; justify-items: center; column-gap: .625rem; row-gap: .125rem; padding: 0 .875rem; border-radius: 1.25rem; }
+    .raya { display: none; }
+    .tiempo { font-size: .9375rem; }
+    #actual { grid-area: 1 / 1; justify-self: start; }
+    .barra { grid-area: 1 / 1 / 2 / 6; width: calc(100% - 6rem); height: 1.75rem; }
+    #total { grid-area: 1 / 5; justify-self: end; }
+    #reproducir { grid-area: 2 / 1; width: calc(var(--control) * 1.05); height: calc(var(--control) * 1.05); }
+    #pausar { grid-area: 2 / 2; }
+    #reiniciar { grid-area: 2 / 3; }
+    .volumen { grid-area: 2 / 5; justify-self: end; }
+  }
+  /* Celulares altos: tarjeta vertical, igual que la referencia */
+  @media (max-aspect-ratio: 3/5) and (min-height: 47.5rem) {
+    :root { --tarjeta: calc(var(--alto-pantalla) * .275); --letra: min(calc(var(--tarjeta) * .073), 4.6vw); --control: 2.625rem; }
+    .equipo { flex-direction: column; justify-content: center; gap: 0; }
+    .simbolo { height: calc(var(--tarjeta) * .25); }
+    .equipo h2 { font-size: calc(var(--tarjeta) * .11); margin: 0; }
+    .equipo h2::after { height: 3px; margin: .15em auto .1em; }
+    .equipo ul { width: min(100%, 17em); }
+    .equipo li { height: calc(var(--tarjeta) * .117); gap: 1em; }
+  }
+
+  /* Celular en horizontal */
+  @media (min-aspect-ratio: 1/1) and (max-height: 28rem) {
+    .raya { display: none; }
+    .controles { gap: .5rem; }
+    :root { --lado: 1.25rem; }
+  }
+
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .foto.ahora, .inicio, .controles { transition-duration: .01s; }
+  }
+</style>
+</head>
+<body>
+
+<header class="institucion">
+  <div class="adornos" aria-hidden="true">
+    <svg width="0" height="0">
+      <defs>
+        <linearGradient id="oro" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffd84a"/><stop offset=".45" stop-color="#f5a300"/><stop offset=".75" stop-color="#ffe06a"/><stop offset="1" stop-color="#f0a000"/></linearGradient>
+        <linearGradient id="mor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a0a6b"/><stop offset=".6" stop-color="#6a1fc4"/><stop offset="1" stop-color="#3a0f86"/></linearGradient>
+        <linearGradient id="arco" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#8a2be8" stop-opacity=".2"/><stop offset=".45" stop-color="#c05cff"/><stop offset=".75" stop-color="#5b35ff"/><stop offset="1" stop-color="#5b35ff" stop-opacity="0"/></linearGradient>
+        <radialGradient id="halo" cx=".25" cy=".25" r=".8"><stop offset="0" stop-color="#7a22d8" stop-opacity=".6"/><stop offset="1" stop-color="#3a0f86" stop-opacity="0"/></radialGradient>
+      </defs>
+    </svg>
+    <i class="puntos izq"></i><i class="puntos der"></i>
+    <svg class="a-arco" viewBox="0 0 460 440"><path fill="url(#halo)" d="M0 242C45 100 160 6 310 8c60 1 110 14 150 32v400H0z"/><path fill="none" stroke="url(#arco)" stroke-width="5" d="M0 242C45 100 160 6 310 8c60 1 110 14 150 32"/></svg>
+    <svg class="a-ii" viewBox="0 0 130 240"><path fill="url(#mor)" d="M0 60c22 90 62 140 130 180H0z"/><path fill="none" stroke="#c65cff" stroke-width="2" d="M0 128c26 50 66 86 122 112"/><path fill="url(#oro)" d="M0 26c14 80 44 126 100 162C52 172 18 140 0 96z"/></svg>
+    <svg class="a-id" viewBox="0 0 392 136"><path fill="url(#mor)" d="M0 136c90-34 190-26 270-58 60-24 98-46 122-78v136z"/><path fill="none" stroke="#c65cff" stroke-width="2" d="M0 136c90-34 190-26 270-58 60-24 98-46 122-78"/><path fill="url(#oro)" d="M168 136c98-10 182-54 224-128v62c-26 34-58 54-96 66z"/></svg>
+  </div>
+  <div class="logos">
+    <svg class="a-si" style="position:absolute" viewBox="0 0 330 145" aria-hidden="true"><path fill="url(#mor)" d="M0 0h262C160 14 66 56 0 128z"/><path fill="none" stroke="#c98bff" stroke-width="3" d="M0 82C30 48 70 20 122 0"/><path fill="url(#oro)" d="M0 142C70 62 180 10 328 0h-82C150 16 56 62 0 122z"/></svg>
+    <svg class="a-sd" style="position:absolute;top:0" viewBox="0 0 310 118" aria-hidden="true"><path fill="url(#mor)" d="M96 118C190 104 256 60 272 0h38v118z"/><path fill="none" stroke="#c98bff" stroke-width="3" d="M190 118c50-18 92-46 120-84"/><path fill="url(#oro)" d="M0 118C110 106 200 64 226 0h54c-20 62-92 110-196 118z"/></svg>
+    <img data-img="escudo" alt="Universidad de Cartagena, fundada en 1827">
+    <img data-img="logo-maestria" alt="Maestría en Recursos Digitales Aplicados a la Educación">
+  </div>
+</header>
+
+<main>
+  <h1 class="marca"><img data-img="Logo de pódcast Más allá de leer" width="1754" height="897" alt="Pódcast Más allá de leer"></h1>
+
+  <div class="escena"><div class="fotos" id="fotos"></div></div>
+
+  <section class="reproductor" id="reproductor" aria-label="Reproductor">
+    <div class="inicio">
+      <button class="escuchar" id="escuchar" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15a1 1 0 0 0 1.500.860l12-7.500a1 1 0 0 0 0-1.720l-12-7.500A1 1 0 0 0 7 4.500z"/></svg>
+        Escuchar pódcast
+      </button>
+      <p class="aviso" id="aviso" role="alert" hidden>No se encontró el audio. Revisa que Podcast.mp3 esté en la misma carpeta.</p>
+    </div>
+    <div class="controles">
+      <button class="control" id="reproducir" type="button" aria-label="Reproducir" title="Reproducir">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15a1 1 0 0 0 1.500.860l12-7.500a1 1 0 0 0 0-1.720l-12-7.500A1 1 0 0 0 7 4.500z"/></svg>
+      </button>
+      <button class="control" id="pausar" type="button" aria-label="Pausar" title="Pausar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.500" y="4" width="4.500" height="16" rx="1"/><rect x="14" y="4" width="4.500" height="16" rx="1"/></svg>
+      </button>
+      <button class="control" id="reiniciar" type="button" aria-label="Volver a empezar" title="Volver a empezar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V1.500L6.500 6.500 12 11.500V8a5.500 5.500 0 1 1-5.500 5.500h-3A8.500 8.500 0 1 0 12 5z"/></svg>
+      </button>
+      <span class="raya"></span>
+      <span class="tiempo" id="actual">0:00</span>
+      <div class="barra" id="barra">
+        <div class="riel"></div><div class="recorrido"></div><div class="perilla"></div>
+        <input type="range" id="rango" min="0" max="100" step="1" value="0" aria-label="Avance del pódcast">
+      </div>
+      <span class="tiempo" id="total">0:00</span>
+      <span class="raya"></span>
+      <button class="volumen" id="volumen" type="button" aria-label="Silenciar" title="Silenciar" aria-pressed="false">
+        <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M2 8.500h4.500L13 3v18l-6.500-5.500H2z"/><g class="si" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M17 8.500a5 5 0 0 1 0 7"/><path d="M20.500 5.500a9.200 9.200 0 0 1 0 13"/></g><path class="no" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" d="M17.500 9l6.500 6.500M24 9l-6.500 6.500"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <aside class="lado">
+    <section class="equipo">
+      <div>
+        <div class="simbolo"><img data-img="logo-tecnodocentes" alt="Logo de TecnoDocentes"></div>
+        <h2>Tecno<span>Docentes</span></h2>
+      </div>
+      <ul>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="6"/><path d="M1 23c0-6 4-9 11-9s11 3 11 9z"/></svg>Francisco Caro Yépes</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="6"/><path d="M1 23c0-6 4-9 11-9s11 3 11 9z"/></svg>Jakeline Medina Polanía</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="6"/><path d="M1 23c0-6 4-9 11-9s11 3 11 9z"/></svg>Esneider Zapata Arias</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="6"/><path d="M1 23c0-6 4-9 11-9s11 3 11 9z"/></svg>Sandra Polanía Perlaza</li>
+      </ul>
+    </section>
+
+    <a class="guion" id="descarga" href="Guion%20del%20p%C3%B3dcast.pdf" download="Guion del pódcast.pdf">
+      <svg viewBox="0 0 26 26" aria-hidden="true"><path fill="#f7f4ef" d="M5 1h11l6 6v18H5z"/><path fill="#c9c4d6" d="M16 1l6 6h-6z"/><rect x="0" y="11" width="26" height="10.500" rx="1.500" fill="#e3221c"/><text x="13" y="19.300" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.500" font-weight="700" fill="#fff">PDF</text></svg>
+      <i></i>
+      Descargar guion en PDF
+      <svg class="bajar" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 2h3v8.500H18L12 17l-6-6.500h4.500z"/><path d="M1.500 14h3v5h15v-5h3v6.500a1.500 1.500 0 0 1-1.500 1.500H3a1.500 1.500 0 0 1-1.500-1.500z"/></svg>
+    </a>
+  </aside>
+</main>
+
+<audio id="audio" src="Podcast.mp3" preload="metadata"></audio>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ===== Ajustes ===== */
+  var ESPERA_INICIAL = 5000; // milisegundos
+  var EXTENSIONES = ['.webp', '.png', '.jpg'];
+  // Nombre, descripción y peso: la quinta dura la mitad que las demás (4 x 1 + 0,5 = 4,5 partes)
+  var FOTOS = [
+    ['1', 'Portada del pódcast Más allá de leer', 1],
+    ['2', 'Germán y Claudia saludando', 1],
+    ['3', 'Germán y Claudia sonriendo a la cámara', 1],
+    ['4', 'Claudia hablando mientras Germán la escucha', 1],
+    ['5', 'Germán hablando mientras Claudia lo escucha', 0.5]
+  ];
+  var PARTES = FOTOS.reduce(function (s, f) { return s + f[2]; }, 0);
+
+  function $(id) { return document.getElementById(id); }
+  var audio = $('audio'), reproductor = $('reproductor'), barra = $('barra'), rango = $('rango');
+
+  /* ===== Imágenes: prueba .webp, .png y .jpg y usa la primera que exista ===== */
+  function cargar(img, nombre, alCargar) {
+    var rutas = [];
+    [nombre, nombre.normalize('NFD')].forEach(function (base, i) {
+      if (i && base === nombre) return; // segunda forma: así guardan las tildes algunos Mac
+      EXTENSIONES.forEach(function (ext) { rutas.push(encodeURIComponent(base + ext)); });
+    });
+    var n = 0;
+    img.onload = function () { if (alCargar) alCargar(); };
+    img.onerror = function () { n++; if (n < rutas.length) img.src = rutas[n]; };
+    img.src = rutas[0];
+  }
+  document.querySelectorAll('[data-img]').forEach(function (img) { cargar(img, img.dataset.img); });
+
+  var visible = null;
+  var laminas = FOTOS.map(function (dato, i) {
+    var caja = document.createElement('div'), img = new Image(), lamina = { caja: caja, lista: false };
+    caja.className = 'foto';
+    caja.setAttribute('aria-hidden', 'true');
+    img.alt = dato[1];
+    if (i === 0) {
+      var relleno = new Image();
+      relleno.alt = ''; relleno.className = 'relleno'; img.className = 'entera';
+      caja.appendChild(relleno);
+    }
+    caja.appendChild(img);
+    $('fotos').appendChild(caja);
+    cargar(img, dato[0], function () {
+      if (i === 0) relleno.src = img.src;
+      lamina.lista = true; mostrar();
+    });
+    return lamina;
+  });
+
+  function duracion() { return isFinite(audio.duration) ? audio.duration : 0; }
+
+  // Qué foto corresponde al segundo actual del audio. Cada una aparece una sola vez.
+  function fotoActual() {
+    var d = duracion(), fin = 0;
+    if (!d || audio.ended) return 0;
+    for (var i = 0; i < FOTOS.length; i++) {
+      fin += FOTOS[i][2] * d / PARTES;
+      if (audio.currentTime < fin) return i;
+    }
+    return FOTOS.length - 1;
+  }
+
+  function mostrar() {
+    var nueva = laminas[fotoActual()];
+    if (!nueva.lista || nueva === visible) return;
+    laminas.forEach(function (l) { l.caja.className = l === visible ? 'foto antes' : 'foto'; l.caja.setAttribute('aria-hidden', 'true'); });
+    void nueva.caja.offsetWidth; // reinicia la transición
+    nueva.caja.className = 'foto ahora';
+    nueva.caja.removeAttribute('aria-hidden');
+    visible = nueva;
+  }
+
+  /* ===== Tiempo y barra ===== */
+  function reloj(s) {
+    s = Math.floor(s || 0);
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+  function pintar() {
+    var t = audio.currentTime, d = duracion();
+    barra.style.setProperty('--p', (d ? t / d * 100 : 0) + '%');
+    $('actual').textContent = reloj(t);
+    $('total').textContent = reloj(d);
+    rango.max = Math.floor(d) || 100;
+    rango.value = t;
+    rango.setAttribute('aria-valuetext', reloj(t) + ' de ' + reloj(d));
+    mostrar();
+  }
+  function seguir() { if (!audio.paused) { pintar(); requestAnimationFrame(seguir); } }
+
+  function irA(e) {
+    var r = barra.getBoundingClientRect();
+    var f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    if (duracion()) { audio.currentTime = f * duracion(); pintar(); }
+  }
+  var arrastrando = false;
+  barra.addEventListener('pointerdown', function (e) {
+    if (e.button) return;
+    arrastrando = true; barra.setPointerCapture(e.pointerId); irA(e);
+  });
+  barra.addEventListener('pointermove', function (e) { if (arrastrando) irA(e); });
+  ['pointerup', 'pointercancel'].forEach(function (n) { barra.addEventListener(n, function () { arrastrando = false; }); });
+  rango.addEventListener('input', function () { audio.currentTime = Number(rango.value); pintar(); });
+
+  /* ===== Reproducción ===== */
+  var espera = null;
+  function reproducir() {
+    clearTimeout(espera);
+    var p = audio.play();
+    // Si el navegador bloquea el sonido, se conserva el botón «Escuchar pódcast»
+    if (p) p.catch(function () {});
+  }
+
+  $('escuchar').addEventListener('click', reproducir);
+  $('reproducir').addEventListener('click', reproducir);
+  $('pausar').addEventListener('click', function () { audio.pause(); });
+  $('reiniciar').addEventListener('click', function () { audio.currentTime = 0; pintar(); reproducir(); });
+  $('volumen').addEventListener('click', function () {
+    audio.muted = !audio.muted;
+    this.setAttribute('aria-pressed', String(audio.muted));
+  });
+
+  function marcar() {
+    $('reproducir').classList.toggle('marcado', audio.paused);
+    $('pausar').classList.toggle('marcado', !audio.paused);
+  }
+  audio.addEventListener('play', function () {
+    var teniaFoco = document.activeElement === $('escuchar');
+    reproductor.classList.add('activo');
+    if (teniaFoco) $('pausar').focus({ preventScroll: true });
+    marcar(); seguir();
+  });
+  audio.addEventListener('pause', function () { marcar(); pintar(); });
+  ['timeupdate', 'loadedmetadata', 'durationchange', 'seeked'].forEach(function (n) { audio.addEventListener(n, pintar); });
+
+  // Al terminar: portada, 0:00 y de nuevo solo el botón «Escuchar pódcast»
+  audio.addEventListener('ended', function () {
+    audio.pause();
+    audio.currentTime = 0;
+    reproductor.classList.remove('activo');
+    marcar(); pintar();
+  });
+
+  function falloAudio() { clearTimeout(espera); $('escuchar').hidden = true; $('aviso').hidden = false; }
+  audio.addEventListener('error', falloAudio);
+  if (audio.error) falloAudio(); else espera = setTimeout(reproducir, ESPERA_INICIAL);
+  marcar(); pintar();
+
+  /* ===== Guion: la misma tilde puede venir guardada de otra forma desde un Mac ===== */
+  if (location.protocol.indexOf('http') === 0) {
+    var nombre = 'Guion del pódcast.pdf';
+    var otra = encodeURIComponent(nombre.normalize('NFD'));
+    fetch(encodeURIComponent(nombre.normalize('NFC')), { method: 'HEAD' }).then(function (r) {
+      if (r.ok) return;
+      return fetch(otra, { method: 'HEAD' }).then(function (r2) { if (r2.ok) $('descarga').href = otra; });
+    }).catch(function () {});
+  }
+})();
+</script>
+</body>
+</html>
